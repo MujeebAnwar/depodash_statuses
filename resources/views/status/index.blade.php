@@ -16,7 +16,7 @@
             </div>
             <p>{!! nl2br(e($incident['body'])) !!}</p>
             <p class="meta">
-                <span class="pill">{{ $incident['status_label'] }}</span>
+                <span class="pill pill-{{ $incident['status'] }}">{{ $incident['status_label'] }}</span>
                 <span>Updated {{ $incident['updated'] }}</span>
             </p>
         </article>
@@ -78,7 +78,7 @@
                     <div class="day-item">
                         <a href="{{ $item['url'] }}">{{ $item['title'] }}</a>
                         <p>{!! nl2br(e($item['body'])) !!}</p>
-                        <p class="meta"><span class="pill">{{ $item['status_label'] }}</span> {{ $item['time'] }}</p>
+                        <p class="meta"><span class="pill pill-{{ $item['status'] }}">{{ $item['status_label'] }}</span> {{ $item['time'] }}</p>
                     </div>
                 @empty
                     <p class="empty">{{ $day['today'] ? 'No incidents reported today.' : 'No incidents reported.' }}</p>

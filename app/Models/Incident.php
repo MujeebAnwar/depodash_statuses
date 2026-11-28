@@ -25,7 +25,7 @@ class Incident extends Model
 
     public function updates(): HasMany
     {
-        return $this->hasMany(IncidentUpdate::class)->orderBy('created_at');
+        return $this->hasMany(IncidentUpdate::class)->orderByDesc('created_at')->orderByDesc('id');
     }
 
     public function services(): BelongsToMany

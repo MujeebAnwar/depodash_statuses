@@ -35,5 +35,6 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('/incidents', [IncidentController::class, 'store'])->name('admin.incidents.store');
     Route::get('/incidents/{incident}', [IncidentController::class, 'show'])->name('admin.incidents.show');
     Route::post('/incidents/{incident}/updates', [IncidentController::class, 'update'])->name('admin.incidents.update');
+    Route::post('/incidents/{incident}/resolve', [IncidentController::class, 'resolve'])->name('admin.incidents.resolve');
     Route::get('/subscribers', [SubscriberController::class, 'index'])->name('admin.subscribers.index');
 });

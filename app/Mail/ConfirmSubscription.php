@@ -26,6 +26,7 @@ class ConfirmSubscription extends Mailable
     {
         return new Content(
             view: 'mail.confirm-subscription',
+            text: 'mail.confirm-subscription-text',
         );
     }
 }

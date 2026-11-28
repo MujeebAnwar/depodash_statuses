@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Incident;
 use App\Models\Service;
+use App\Models\ServiceGroup;
 use App\Services\SubscriberNotifier;
 use App\Support\StatusState;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,10 @@ class IncidentController extends Controller
     public function create(): View
     {
         return view('admin.incidents.create', [
-            'services' => Service::query()->where('enabled', true)->orderBy('sort_order')->get(),
+            'groups' => ServiceGroup::query()
+                ->with(['services' => fn ($query) => $query->where('enabled', true)->orderBy('sort_order')])
+                ->orderBy('sort_order')
+                ->get(),
             'statuses' => StatusState::INCIDENT_STATUS,
             'impacts' => StatusState::IMPACTS,
         ]);
@@ -77,7 +81,10 @@ class IncidentController extends Controller
         $data = $this->validateIncident($request, requireServices: false);
 
         DB::transaction(function () use ($data, $incident): void {
-            $incident->impact = $data['impact'];
+            if (filled($data['impact'] ?? null)) {
+                $incident->impact = $data['impact'];
+            }
+
             $incident->applyStatus($data['status']);
             $incident->save();
             $incident->updates()->create([
@@ -93,13 +100,37 @@ class IncidentController extends Controller
             ->with('status', 'Update published.');
     }
 
+    public function resolve(Incident $incident, SubscriberNotifier $notifier): RedirectResponse
+    {
+        if (! $incident->isOpen()) {
+            return redirect()->route('admin.incidents.index');
+        }
+
+        $message = 'This incident has been resolved.';
+
+        DB::transaction(function () use ($incident, $message): void {
+            $incident->applyStatus('resolved');
+            $incident->save();
+            $incident->updates()->create([
+                'body' => $message,
+                'status' => 'resolved',
+            ]);
+        });
+
+        $notifier->incident($incident->fresh(), $message);
+
+        return redirect()
+            ->route('admin.incidents.index')
+            ->with('status', 'Incident resolved.');
+    }
+
     private function validateIncident(Request $request, bool $requireServices): array
     {
         $rules = [
             'title' => [$requireServices ? 'required' : 'sometimes', 'string', 'max:160'],
             'body' => ['required', 'string', 'max:5000'],
             'status' => ['required', Rule::in(array_keys(StatusState::INCIDENT_STATUS))],
-            'impact' => ['required', Rule::in(array_keys(StatusState::IMPACTS))],
+            'impact' => [$requireServices ? 'required' : 'nullable', Rule::in(array_keys(StatusState::IMPACTS))],
         ];
 
         if ($requireServices) {

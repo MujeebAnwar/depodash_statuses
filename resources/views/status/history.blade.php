@@ -16,7 +16,7 @@
                     <a href="{{ route('incidents.show', $incident) }}">{{ $incident->title }}</a>
                     <p>{!! nl2br(e($incident->body)) !!}</p>
                     <p class="meta">
-                        <span class="pill">{{ \App\Support\StatusState::INCIDENT_STATUS[$incident->status] ?? $incident->status }}</span>
+                        <span class="pill pill-{{ $incident->status }}">{{ \App\Support\StatusState::INCIDENT_STATUS[$incident->status] ?? $incident->status }}</span>
                         {{ $incident->created_at->timezone(config('app.timezone'))->format('g:i A T') }}
                     </p>
                 </div>

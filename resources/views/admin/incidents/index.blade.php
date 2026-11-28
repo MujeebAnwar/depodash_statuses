@@ -14,21 +14,42 @@
         </div>
     </section>
 
-    <section class="panel">
-        @forelse ($incidents as $incident)
-            <article class="admin-row">
-                <div>
-                    <a href="{{ route('admin.incidents.show', $incident) }}">{{ $incident->title }}</a>
-                    <p class="meta">
-                        <span class="pill">{{ \App\Support\StatusState::INCIDENT_STATUS[$incident->status] ?? $incident->status }}</span>
-                        <span>{{ \App\Support\StatusState::IMPACTS[$incident->impact] ?? $incident->impact }}</span>
-                        <span>{{ $incident->created_at->timezone(config('app.timezone'))->format('M j, Y, g:i A T') }}</span>
-                    </p>
-                </div>
-            </article>
-        @empty
-            <p class="empty">No incidents yet.</p>
-        @endforelse
+    <section class="panel table-panel">
+        <div class="table-wrap">
+            <table class="incident-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Incident</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Impact</th>
+                        <th scope="col">Opened</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($incidents as $incident)
+                        <tr>
+                            <td><a href="{{ route('admin.incidents.show', $incident) }}">{{ $incident->title }}</a></td>
+                            <td><span class="pill pill-{{ $incident->status }}">{{ \App\Support\StatusState::INCIDENT_STATUS[$incident->status] ?? $incident->status }}</span></td>
+                            <td>{{ \App\Support\StatusState::IMPACTS[$incident->impact] ?? $incident->impact }}</td>
+                            <td>{{ $incident->created_at->timezone(config('app.timezone'))->format('M j, Y, g:i A T') }}</td>
+                            <td>
+                                @if ($incident->isOpen())
+                                    <form method="POST" action="{{ route('admin.incidents.resolve', $incident) }}">
+                                        @csrf
+                                        <button type="submit" class="btn-resolve btn-compact">Resolve</button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td class="empty" colspan="5">No incidents yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         {{ $incidents->links() }}
     </section>
 @endsection

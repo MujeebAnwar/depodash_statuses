@@ -164,7 +164,33 @@ class StatusPageTest extends TestCase
         ])->assertRedirect();
 
         $this->get('/')->assertSee('All Systems Operational')->assertDontSee('Major System Outage');
-        $this->get(route('incidents.show', $incident))->assertSee('Recovered.');
+        $this->get(route('incidents.show', $incident))
+            ->assertOk()
+            ->assertSeeInOrder(['Recovered.', 'Looking into errors.']);
+    }
+
+    public function test_update_can_keep_the_current_impact(): void
+    {
+        $service = $this->service();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('admin.incidents.store'), [
+            'title' => 'API errors',
+            'body' => 'Looking into errors.',
+            'impact' => 'major',
+            'status' => 'investigating',
+            'services' => [$service->id],
+        ]);
+
+        $incident = Incident::query()->first();
+
+        $this->actingAs($user)->post(route('admin.incidents.update', $incident), [
+            'body' => 'Still investigating.',
+            'impact' => '',
+            'status' => 'investigating',
+        ])->assertRedirect();
+
+        $this->assertSame('major', $incident->fresh()->impact);
     }
 
     public function test_subscribe_confirm_and_unsubscribe(): void
@@ -215,6 +241,75 @@ class StatusPageTest extends TestCase
 
         Mail::assertSent(IncidentNotice::class, fn (IncidentNotice $mail) => $mail->hasTo('active@example.com'));
         Mail::assertNotSent(IncidentNotice::class, fn (IncidentNotice $mail) => $mail->hasTo('pending@example.com'));
+    }
+
+    public function test_admin_can_resolve_an_open_incident_from_the_table(): void
+    {
+        Mail::fake();
+        $service = $this->service();
+        $this->check($service, ok: true, latency: 80);
+        $user = User::factory()->create();
+        Subscriber::query()->create([
+            'email' => 'active@example.com',
+            'confirmed_at' => now(),
+        ]);
+
+        $this->actingAs($user)->post(route('admin.incidents.store'), [
+            'title' => 'API errors',
+            'body' => 'Looking into errors.',
+            'impact' => 'major',
+            'status' => 'investigating',
+            'services' => [$service->id],
+        ]);
+
+        $incident = Incident::query()->first();
+
+        $this->actingAs($user)
+            ->get(route('admin.incidents.index'))
+            ->assertOk()
+            ->assertSee('Resolve');
+
+        $this->actingAs($user)
+            ->post(route('admin.incidents.resolve', $incident))
+            ->assertRedirect(route('admin.incidents.index'));
+
+        $incident->refresh();
+        $this->assertSame('resolved', $incident->status);
+        $this->assertNotNull($incident->resolved_at);
+        $this->assertSame('major', $incident->impact);
+        $this->assertSame('This incident has been resolved.', $incident->updates()->first()->body);
+
+        $this->get('/')
+            ->assertSee('All Systems Operational')
+            ->assertDontSee('Major System Outage');
+
+        $this->actingAs($user)
+            ->post(route('admin.incidents.resolve', $incident))
+            ->assertRedirect(route('admin.incidents.index'));
+
+        $this->assertSame(1, $incident->updates()->where('status', 'resolved')->count());
+        Mail::assertSent(IncidentNotice::class, 2);
+    }
+
+    public function test_status_page_links_guests_to_admin_sign_in(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(route('admin.login'), false);
+    }
+
+    public function test_admin_incident_form_lists_services_by_group(): void
+    {
+        $service = $this->service();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('admin.incidents.create'))
+            ->assertOk()
+            ->assertSee('Report incident')
+            ->assertSee('Web services')
+            ->assertSee($service->name)
+            ->assertSee('Publish');
     }
 
     public function test_admin_login_is_required(): void

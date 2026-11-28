@@ -15,11 +15,11 @@
                     <strong>{{ $subscriber->email }}</strong>
                     <p class="meta">
                         @if ($subscriber->isActive())
-                            <span class="pill">Confirmed</span>
+                            <span class="pill pill-confirmed">Confirmed</span>
                         @elseif ($subscriber->unsubscribed_at)
-                            <span class="pill">Unsubscribed</span>
+                            <span class="pill pill-unsubscribed">Unsubscribed</span>
                         @else
-                            <span class="pill">Pending</span>
+                            <span class="pill pill-pending">Pending</span>
                         @endif
                         <span>{{ $subscriber->created_at->timezone(config('app.timezone'))->format('M j, Y') }}</span>
                     </p>

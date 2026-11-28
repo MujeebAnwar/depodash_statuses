@@ -5,6 +5,7 @@
 @section('content')
     <section class="page-head">
         <h1>Report incident</h1>
+        <p><a href="{{ route('admin.incidents.index') }}">Back to incidents</a></p>
     </section>
 
     <form class="panel form-grid" method="POST" action="{{ route('admin.incidents.store') }}">
@@ -33,11 +34,15 @@
 
         <fieldset>
             <legend>Affected services</legend>
-            @foreach ($services as $service)
-                <label class="check">
-                    <input type="checkbox" name="services[]" value="{{ $service->id }}" @checked(in_array($service->id, old('services', [])))>
-                    {{ $service->name }}
-                </label>
+            @foreach ($groups as $group)
+                @continue($group->services->isEmpty())
+                <p class="group-label">{{ $group->name }}</p>
+                @foreach ($group->services as $service)
+                    <label class="check">
+                        <input type="checkbox" name="services[]" value="{{ $service->id }}" @checked(in_array($service->id, old('services', [])))>
+                        {{ $service->name }}
+                    </label>
+                @endforeach
             @endforeach
             @error('services') <p class="field-error">{{ $message }}</p> @enderror
         </fieldset>

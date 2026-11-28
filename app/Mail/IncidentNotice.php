@@ -31,8 +31,11 @@ class IncidentNotice extends Mailable
 
     public function content(): Content
     {
+        $this->incident->loadMissing('services');
+
         return new Content(
             view: 'mail.incident-notice',
+            text: 'mail.incident-notice-text',
         );
     }
 }
