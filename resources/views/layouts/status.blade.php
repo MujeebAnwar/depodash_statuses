@@ -19,7 +19,6 @@
             <nav class="nav-links" aria-label="Status">
                 <a href="{{ route('status') }}" @class(['is-active' => request()->routeIs('status')])>Status</a>
                 <a href="{{ route('history') }}" @class(['is-active' => request()->routeIs('history')])>History</a>
-                <a href="{{ auth()->check() ? route('admin.incidents.index') : route('admin.login') }}" @class(['is-active' => request()->routeIs('admin.*')])>Admin</a>
                 <button type="button" class="btn-primary" data-subscribe>Subscribe</button>
                 @auth
                     <form method="POST" action="{{ route('admin.logout') }}">
