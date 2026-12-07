@@ -43,7 +43,7 @@ class StatusPageTest extends TestCase
     public function test_background_services_show_process_outages(): void
     {
         $group = ServiceGroup::query()->create([
-            'name' => 'DepoDash',
+            'name' => 'OmniRecord',
             'sort_order' => 2,
         ]);
 
@@ -232,7 +232,7 @@ class StatusPageTest extends TestCase
         ]);
 
         $this->actingAs($user)->post(route('admin.incidents.store'), [
-            'title' => 'Depodash slow',
+            'title' => 'OmniRecord slow',
             'body' => 'Pages are slow.',
             'impact' => 'degraded',
             'status' => 'investigating',

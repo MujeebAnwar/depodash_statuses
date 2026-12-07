@@ -30,7 +30,7 @@ class MailDesignTest extends TestCase
             'sort_order' => 1,
         ]);
         $incident = Incident::query()->create([
-            'title' => 'Depodash slow',
+            'title' => 'OmniRecord slow',
             'body' => 'Pages are slow.',
             'status' => 'investigating',
             'impact' => 'degraded',
@@ -40,7 +40,7 @@ class MailDesignTest extends TestCase
         $mail = new IncidentNotice($incident, 'Pages are slow.', 'https://example.com/unsubscribe');
 
         $mail->assertSeeInHtml('omnirecord-horizontal.png');
-        $mail->assertSeeInHtml('Depodash slow');
+        $mail->assertSeeInHtml('OmniRecord slow');
         $mail->assertSeeInHtml('Degraded Performance');
         $mail->assertSeeInHtml('Investigating');
         $mail->assertSeeInHtml('#fff6d8');

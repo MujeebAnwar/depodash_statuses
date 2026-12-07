@@ -26,7 +26,7 @@ class CheckServicesTest extends TestCase
         ]);
         $down = Service::query()->create([
             'service_group_id' => $group->id,
-            'name' => 'Depodash',
+            'name' => 'OmniRecord',
             'url' => 'https://live.depodash.com',
             'enabled' => true,
             'sort_order' => 2,
@@ -97,7 +97,7 @@ class CheckServicesTest extends TestCase
         ]);
         Service::query()->create([
             'service_group_id' => $group->id,
-            'name' => 'Depodash',
+            'name' => 'OmniRecord',
             'url' => 'https://live.depodash.com',
             'enabled' => true,
             'sort_order' => 2,
@@ -130,7 +130,7 @@ class CheckServicesTest extends TestCase
         ]);
         Service::query()->create([
             'service_group_id' => $group->id,
-            'name' => 'Depodash',
+            'name' => 'OmniRecord',
             'url' => 'https://live.depodash.com',
             'enabled' => true,
             'sort_order' => 2,

@@ -44,7 +44,7 @@ return [
             'sort_order' => 1,
             'services' => [
                 ['name' => 'CasePad', 'kind' => 'http', 'url' => 'https://casepad.cloud', 'sort_order' => 1],
-                ['name' => 'Depodash', 'kind' => 'http', 'url' => 'https://live.depodash.com', 'sort_order' => 2],
+                ['name' => 'OmniRecord', 'kind' => 'http', 'url' => 'https://live.depodash.com', 'sort_order' => 2],
                 ['name' => 'Omniscope', 'kind' => 'http', 'url' => 'https://omniscope.omnirecord.com/', 'sort_order' => 3],
                 ['name' => 'Myprocat.com', 'kind' => 'http', 'url' => 'https://myprocat.com', 'sort_order' => 4],
             ],
@@ -58,7 +58,7 @@ return [
             ],
         ],
         [
-            'name' => 'DepoDash',
+            'name' => 'OmniRecord',
             'sort_order' => 3,
             'services' => [
                 ['name' => 'Server', 'kind' => 'event', 'server' => 'live.depodash.com', 'event' => 'server_exists', 'sort_order' => 1],
